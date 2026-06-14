@@ -65,66 +65,35 @@ function getRoleData(roleName) {
 }
 
 // ==========================================
-// 角色卡插圖（寫意剪影，非 Q 版）
+// 角色 3D 立繪
 // ==========================================
-function createRolePortrait(roleName) {
-  const data = getRoleData(roleName);
-  const colors = data ? data.palette : ["#888", "#ccc", "#444"];
-  const [c1, c2, c3] = colors;
+const ROLE_PORTRAIT_KEY = {
+  "書生": "scholar",
+  "道士": "taoist",
+  "寡婦": "widow",
+  "商人": "merchant",
+  "歌女": "singer",
+  "乞丐": "beggar"
+};
 
-  const portraits = {
-    "書生": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <ellipse cx="60" cy="88" rx="40" ry="8" fill="${c3}" opacity="0.2"/>
-      <path d="M35,75 Q60,55 85,75 L80,95 L40,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="38" r="14" fill="${c3}" opacity="0.7"/>
-      <rect x="48" y="50" width="24" height="28" rx="4" fill="${c1}"/>
-      <rect x="70" y="58" width="18" height="22" rx="2" fill="${c2}" stroke="${c3}" stroke-width="1"/>
-      <line x1="20" y1="30" x2="35" y2="50" stroke="${c3}" stroke-width="2" opacity="0.4"/>
-      <line x1="100" y1="30" x2="85" y2="50" stroke="${c3}" stroke-width="2" opacity="0.4"/>
-    </svg>`,
-    "道士": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <path d="M30,75 Q60,50 90,75 L85,95 L35,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="32" r="13" fill="${c3}" opacity="0.6"/>
-      <path d="M48,28 Q60,18 72,28" stroke="${c3}" stroke-width="3" fill="none"/>
-      <rect x="46" y="44" width="28" height="32" fill="${c2}"/>
-      <rect x="72" y="50" width="10" height="18" fill="${c3}" opacity="0.5"/>
-    </svg>`,
-    "寡婦": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <ellipse cx="60" cy="88" rx="35" ry="7" fill="${c3}" opacity="0.15"/>
-      <path d="M38,75 Q60,58 82,75 L78,95 L42,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="36" r="12" fill="${c3}" opacity="0.65"/>
-      <path d="M48,48 L72,48 L68,78 L52,78 Z" fill="${c2}"/>
-      <circle cx="88" cy="60" r="6" fill="#e8a040" opacity="0.5"/>
-    </svg>`,
-    "商人": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <path d="M32,74 Q60,54 88,74 L84,95 L36,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="34" r="13" fill="${c3}" opacity="0.7"/>
-      <rect x="46" y="46" width="28" height="30" fill="${c2}"/>
-      <rect x="72" y="58" width="16" height="12" rx="1" fill="${c3}" opacity="0.4"/>
-      <line x1="74" y1="62" x2="86" y2="62" stroke="${c2}" stroke-width="1"/>
-      <line x1="74" y1="66" x2="86" y2="66" stroke="${c2}" stroke-width="1"/>
-    </svg>`,
-    "歌女": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <path d="M36,74 Q60,56 84,74 L80,95 L40,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="35" r="12" fill="${c3}" opacity="0.65"/>
-      <path d="M48,47 Q60,42 72,47 L68,76 L52,76 Z" fill="${c2}"/>
-      <ellipse cx="82" cy="55" rx="10" ry="6" fill="${c1}" opacity="0.6"/>
-    </svg>`,
-    "乞丐": `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="100" fill="${c2}" opacity="0.3"/>
-      <path d="M34,76 Q60,58 86,76 L82,95 L38,95 Z" fill="${c1}"/>
-      <circle cx="60" cy="36" r="12" fill="${c3}" opacity="0.7"/>
-      <path d="M48,48 L72,48 L68,78 L52,78 Z" fill="${c2}" opacity="0.8"/>
-      <line x1="78" y1="30" x2="78" y2="70" stroke="${c3}" stroke-width="3"/>
-      <circle cx="78" cy="26" r="5" fill="${c3}" opacity="0.5"/>
-    </svg>`
-  };
-  return portraits[roleName] || portraits["書生"];
+function getRolePortraitSrc(roleName) {
+  const key = ROLE_PORTRAIT_KEY[roleName] || "scholar";
+  return `./assets/characters/${key}.png`;
+}
+
+function createRolePortrait(roleName, mode = "preview") {
+  const src = getRolePortraitSrc(roleName);
+  const alt = `${roleName}角色`;
+
+  if (mode === "seat") {
+    return `
+      <div class="character-figure">
+        <img class="character-figure-img" src="${src}" alt="${alt}" loading="lazy" />
+        <div class="character-figure-shadow" aria-hidden="true"></div>
+      </div>`;
+  }
+
+  return `<img class="role-portrait-img" src="${src}" alt="${alt}" loading="lazy" />`;
 }
 
 function createIdentityBadge(identity, revealed) {
@@ -328,8 +297,8 @@ function renderPlayers() {
     }
 
     seat.innerHTML = `
+      ${createRolePortrait(player.publicRole, "seat")}
       <div class="role-card${player.isHuman ? " is-human" : ""}">
-        <div class="role-card-art">${createRolePortrait(player.publicRole)}</div>
         <div class="role-card-body">
           <div class="role-card-name">${player.isHuman ? "你" : player.name} · ${player.publicRole}</div>
           <div class="role-card-skill">${roleData ? roleData.skillName : ""}</div>
