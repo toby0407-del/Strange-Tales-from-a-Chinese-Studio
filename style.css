@@ -19,15 +19,15 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #0a1420 url("./assets/bg-liaozhai.svg") center/cover no-repeat;
+  background: #1a1814 url("./assets/bg-garden-seats.png") center/cover no-repeat;
 }
 
 .scene-overlay {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 75% 12%, rgba(240, 220, 160, 0.1), transparent 45%),
-    linear-gradient(180deg, rgba(10, 20, 32, 0.2), rgba(10, 20, 32, 0.55));
+    radial-gradient(ellipse at 50% 40%, rgba(255, 240, 200, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(10, 12, 16, 0.15), rgba(10, 12, 16, 0.45));
   pointer-events: none;
 }
 
@@ -60,7 +60,7 @@ body {
 
 .setup-panel {
   width: 100%;
-  max-width: 520px;
+  max-width: 640px;
   text-align: center;
   padding: 32px 28px;
   background: linear-gradient(160deg, rgba(40, 32, 22, 0.94), rgba(18, 14, 10, 0.97));
@@ -134,35 +134,38 @@ body {
 }
 
 .setup-preview {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-height: 100px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 10px 8px;
+  justify-items: center;
+  min-height: 120px;
   margin-bottom: 18px;
-  padding: 12px;
+  padding: 14px 10px;
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(200, 170, 100, 0.15);
   border-radius: 8px;
 }
 
 .preview-card {
-  width: 88px;
+  width: 72px;
   text-align: center;
 }
 
 .preview-card-art {
-  height: 88px;
+  height: 76px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
 }
 
 .preview-card-art .role-portrait-img {
   max-width: 100%;
   max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
 .preview-card-name {
@@ -247,51 +250,27 @@ body {
 
 .table-scene {
   position: relative;
-  width: min(94vw, 840px);
-  height: min(calc(100vh - 190px), 500px);
+  width: min(96vw, 980px);
+  height: min(calc(100vh - 180px), 580px);
 }
 
-.table-outer-rim {
+.garden-board {
   position: absolute;
-  inset: -5px;
-  border-radius: 50% / 44%;
-  background: linear-gradient(145deg, #6b4a30, #3d2818);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
-}
-
-.table-surface {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 50% / 44%;
-  background: radial-gradient(ellipse at 50% 42%, #3a6040, #1e3025 70%, #152820);
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.4);
-}
-
-.table-felt-texture {
-  position: absolute;
-  inset: 7%;
-  border-radius: 50% / 44%;
-  background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.025) 4px, rgba(0,0,0,0.025) 8px);
-  pointer-events: none;
-}
-
-.table-rim {
-  position: absolute;
-  inset: 3%;
-  border-radius: 50% / 44%;
-  border: 1px solid rgba(180, 140, 80, 0.2);
-  pointer-events: none;
+  inset: 0;
+  border-radius: 14px;
+  background: url("./assets/bg-garden-seats.png") center/cover no-repeat;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(200, 170, 100, 0.25);
 }
 
 /* ========== 牌堆與事件卡 ========== */
 .center-zone {
   position: absolute;
-  top: 50%;
+  top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(340px, 88vw);
-  z-index: 10;
+  z-index: 12;
 }
 
 .card-table-layout {
@@ -446,7 +425,7 @@ body {
 /* 翻開中的大卡片 */
 .active-event {
   position: absolute;
-  top: 50%;
+  top: 46%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.35);
   width: min(420px, 92vw);
@@ -571,21 +550,21 @@ body {
 
 .player-seat {
   position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 5;
+  transform: translate(-50%, -100%);
+  z-index: 8;
   pointer-events: auto;
-  max-width: 160px;
+  width: 96px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* 3D 角色立繪（圍桌座位） */
+/* 去背 3D 角色立繪 */
 .character-figure {
   position: relative;
-  width: 118px;
-  height: 138px;
-  margin-bottom: -18px;
+  width: 68px;
+  height: 92px;
+  margin-bottom: 2px;
   z-index: 6;
   pointer-events: none;
 }
@@ -595,39 +574,38 @@ body {
   height: 100%;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
-  transform: perspective(520px) rotateY(-6deg) translateZ(0);
-  transition: transform 0.35s ease, filter 0.35s ease;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
 }
 
 .player-seat.human-seat .character-figure-img {
-  transform: perspective(520px) rotateY(0deg) scale(1.06) translateZ(12px);
-  filter: drop-shadow(0 12px 22px rgba(255, 170, 70, 0.35)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 0 10px rgba(255, 180, 80, 0.45)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  transform: scale(1.05);
 }
 
 .character-figure-shadow {
   position: absolute;
-  bottom: 2px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 72%;
-  height: 12px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 72%);
+  width: 60%;
+  height: 8px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.4), transparent 72%);
   border-radius: 50%;
 }
 
 .role-card {
-  background: linear-gradient(160deg, #faf6ea, #e8dcc8);
-  border: 1px solid #c4a060;
+  background: rgba(18, 14, 10, 0.82);
+  border: 1px solid rgba(200, 170, 100, 0.35);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  color: #2c2418;
-  width: 118px;
+  color: #f0e8d8;
+  width: 96px;
+  backdrop-filter: blur(4px);
 }
 
 .role-card.is-human {
-  box-shadow: 0 0 14px rgba(255, 184, 100, 0.45), 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 12px rgba(255, 184, 100, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
   border-color: #d4a040;
 }
 
@@ -638,15 +616,15 @@ body {
 }
 
 .role-card-name {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: bold;
-  color: #4a3828;
+  color: #e8c97a;
   line-height: 1.3;
 }
 
 .role-card-skill {
-  font-size: 0.55rem;
-  color: #7a6858;
+  font-size: 0.52rem;
+  color: #b0a090;
   margin: 2px 0;
 }
 
@@ -654,8 +632,8 @@ body {
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: 0.52rem;
-  color: #6a5848;
+  font-size: 0.5rem;
+  color: #9a8a78;
   margin-top: 2px;
 }
 
@@ -664,13 +642,13 @@ body {
   margin-top: 3px;
   padding: 2px 4px;
   border-radius: 3px;
-  background: rgba(60, 70, 90, 0.15);
-  color: #4a5060;
+  background: rgba(255, 255, 255, 0.06);
+  color: #a89888;
 }
 
 .role-card-identity.revealed {
-  background: rgba(120, 60, 140, 0.2);
-  color: #6a3080;
+  background: rgba(180, 100, 60, 0.2);
+  color: #ffb86c;
 }
 
 .identity-badge {
@@ -739,7 +717,8 @@ body {
   .discard-pile { width: 80px; height: 120px; }
   .discard-card { width: 72px; height: 98px; }
   .active-event { width: min(360px, 94vw); }
-  .role-card { width: 100px; }
-  .character-figure { width: 96px; height: 112px; margin-bottom: -14px; }
-  .table-scene { height: min(calc(100vh - 170px), 380px); }
+  .role-card { width: 84px; }
+  .character-figure { width: 58px; height: 78px; }
+  .player-seat { width: 84px; }
+  .table-scene { height: min(calc(100vh - 170px), 420px); }
 }

@@ -38,15 +38,35 @@ function shuffleArray(arr) {
 function showEl(el) { if (el) el.classList.remove("hidden"); }
 function hideEl(el) { if (el) el.classList.add("hidden"); }
 
+// 庭園座位圖上的固定落點（index 0 = 你，在下方）
+const GARDEN_SEAT_MAP = {
+  4: [
+    { left: 50, top: 84 },
+    { left: 14, top: 58 },
+    { left: 86, top: 58 },
+    { left: 50, top: 20 }
+  ],
+  5: [
+    { left: 50, top: 86 },
+    { left: 12, top: 64 },
+    { left: 26, top: 24 },
+    { left: 74, top: 24 },
+    { left: 88, top: 64 }
+  ],
+  6: [
+    { left: 50, top: 86 },
+    { left: 10, top: 70 },
+    { left: 16, top: 30 },
+    { left: 50, top: 14 },
+    { left: 84, top: 30 },
+    { left: 90, top: 70 }
+  ]
+};
+
 function getSeatPosition(index, total) {
-  const angleDeg = 90 + index * (360 / total);
-  const angleRad = (angleDeg * Math.PI) / 180;
-  const radiusX = total <= 4 ? 36 : 38;
-  const radiusY = total <= 4 ? 32 : 34;
-  return {
-    left: `${50 + radiusX * Math.cos(angleRad)}%`,
-    top: `${50 + radiusY * Math.sin(angleRad)}%`
-  };
+  const seats = GARDEN_SEAT_MAP[total] || GARDEN_SEAT_MAP[5];
+  const pos = seats[index] || seats[0];
+  return { left: `${pos.left}%`, top: `${pos.top}%` };
 }
 
 function updateRoundDisplay() {
@@ -116,7 +136,7 @@ function selectPlayerCount(count) {
 function renderSetupPreview() {
   const preview = document.getElementById("setupPreview");
   if (!preview) return;
-  const roles = shuffleArray(getRolePoolForCount(selectedPlayerCount)).slice(0, selectedPlayerCount);
+  const roles = getRolePoolForCount(selectedPlayerCount).slice(0, selectedPlayerCount);
   preview.innerHTML = roles.map((role, i) => {
     const data = getRoleData(role);
     return `<div class="preview-card">
