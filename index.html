@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聊齋誌異：真假難辨</title>
+  <link rel="stylesheet" href="./style.css?v=3">
+</head>
+<body>
+
+<div class="scene-bg" aria-hidden="true">
+  <div class="scene-overlay"></div>
+  <div class="scene-mist"></div>
+</div>
+
+<!-- 開局 -->
+<div id="setupScreen" class="setup-screen">
+  <div class="setup-panel">
+    <div class="panel-ornament top">☯ 鬼狐傳 ☯</div>
+    <h1 class="setup-title">聊齋誌異</h1>
+    <p class="setup-subtitle">真假難辨 · 概念測試版</p>
+    <p class="setup-desc">月夜怪談將啟。請選擇圍桌人數（4～6 人，含你本人）。</p>
+    <div class="player-count-picker" id="countPicker">
+      <button type="button" class="count-btn" data-count="4">4 人</button>
+      <button type="button" class="count-btn selected" data-count="5">5 人</button>
+      <button type="button" class="count-btn" data-count="6">6 人</button>
+    </div>
+    <p class="setup-hint">點選人數後，再按「入座開局」</p>
+    <div class="setup-preview" id="setupPreview"></div>
+    <button type="button" id="startGameBtn" class="start-btn">入座開局</button>
+    <div class="panel-ornament bottom">蒲松齡 · 聊齋志異</div>
+  </div>
+</div>
+
+<!-- 遊戲主畫面 -->
+<div id="gameArea" class="game-area hidden">
+  <header class="game-header">
+    <div class="game-header-left">
+      <span class="game-header-title">聊齋誌異：真假難辨</span>
+      <span class="game-phase" id="phaseDisplay">開局</span>
+    </div>
+    <span class="game-header-round" id="roundDisplay">第 1 / 6 輪</span>
+  </header>
+
+  <div class="board-container">
+    <div class="table-scene">
+      <div class="table-outer-rim"></div>
+      <div class="table-surface">
+        <div class="table-felt-texture"></div>
+        <div class="table-rim"></div>
+
+        <div class="center-zone">
+          <div class="card-table-layout">
+            <!-- 牌堆 -->
+            <div class="pile-zone draw-zone">
+              <div class="deck-label" id="drawPileLabel">事件牌堆 · 剩 6 張</div>
+              <div id="drawPile" class="card-deck" data-count="6">
+                <div class="deck-card layer-1"></div>
+                <div class="deck-card layer-2"></div>
+                <div class="deck-card layer-3"></div>
+                <div class="deck-card layer-4"></div>
+                <div class="deck-card layer-5 top-card" id="topDeckCard">
+                  <div class="card-back-art">
+                    <span class="card-back-icon">📜</span>
+                    <span class="card-back-title">怪談未揭</span>
+                    <span class="card-back-hint">點擊翻開</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 已翻開牌堆 -->
+            <div class="pile-zone discard-zone">
+              <div class="deck-label">已翻開</div>
+              <div id="discardPile" class="discard-pile">
+                <div id="discardStack" class="discard-stack"></div>
+                <div class="discard-placeholder" id="discardPlaceholder">尚無</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 翻開中的大卡片（覆蓋牌桌中央） -->
+        <div id="activeEvent" class="active-event hidden">
+          <div class="event-card-face">
+            <div class="card-type-label">事件卡</div>
+            <h3 id="eventTitle">標題</h3>
+            <p id="eventDescClassic" class="text-classic"></p>
+            <p id="eventDescPlain" class="text-plain"></p>
+            <div id="eventOptions" class="options-container"></div>
+          </div>
+        </div>
+
+        <div id="playersRing" class="players-ring"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="log-container" id="gameLog">
+    <div class="log-entry system-msg">系統：請選擇 4～6 人後入座開局。</div>
+  </div>
+</div>
+
+<script src="./script.js?v=3"></script>
+<script src="./game.js?v=3"></script>
+</body>
+</html>

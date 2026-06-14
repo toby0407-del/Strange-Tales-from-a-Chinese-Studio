@@ -1,0 +1,702 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Serif TC", serif;
+  color: #f0e8d8;
+  background: #0a1420;
+}
+
+.hidden { display: none !important; }
+
+/* ========== 背景 ========== */
+.scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #0a1420 url("./assets/bg-liaozhai.svg") center/cover no-repeat;
+}
+
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 75% 12%, rgba(240, 220, 160, 0.1), transparent 45%),
+    linear-gradient(180deg, rgba(10, 20, 32, 0.2), rgba(10, 20, 32, 0.55));
+  pointer-events: none;
+}
+
+.scene-mist {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cellipse cx='200' cy='50' rx='180' ry='30' fill='%23a0b0c0' opacity='0.07'/%3E%3C/svg%3E") repeat-x;
+  background-size: 500px 120px;
+  animation: mistDrift 35s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes mistDrift {
+  from { background-position: 0 70%; }
+  to { background-position: 500px 70%; }
+}
+
+/* ========== 開局 ========== */
+.setup-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.setup-panel {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  padding: 32px 28px;
+  background: linear-gradient(160deg, rgba(40, 32, 22, 0.94), rgba(18, 14, 10, 0.97));
+  border: 2px solid rgba(200, 170, 100, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.panel-ornament {
+  font-size: 0.72rem;
+  color: rgba(200, 170, 100, 0.45);
+  letter-spacing: 0.25em;
+}
+
+.panel-ornament.top { margin-bottom: 10px; }
+.panel-ornament.bottom { margin-top: 16px; }
+
+.setup-title {
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  color: #e8c97a;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+.setup-subtitle {
+  margin: 6px 0 14px;
+  color: #a89070;
+  font-size: 0.88rem;
+  letter-spacing: 0.2em;
+}
+
+.setup-desc {
+  color: #c4b49a;
+  font-size: 0.86rem;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.player-count-picker {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.count-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 170, 100, 0.35);
+  background: rgba(20, 16, 12, 0.9);
+  color: #e8c97a;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.count-btn:hover { border-color: #e8c97a; transform: scale(1.06); }
+
+.count-btn.selected {
+  background: linear-gradient(145deg, #6b4e2a, #4a3520);
+  border-color: #f0d080;
+  box-shadow: 0 0 20px rgba(232, 201, 122, 0.3);
+}
+
+.setup-hint {
+  font-size: 0.78rem;
+  color: #8a7a60;
+  margin-bottom: 14px;
+}
+
+.setup-preview {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 100px;
+  margin-bottom: 18px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(200, 170, 100, 0.15);
+  border-radius: 8px;
+}
+
+.preview-card {
+  width: 72px;
+  text-align: center;
+}
+
+.preview-card-art svg { width: 64px; height: 54px; border-radius: 4px; }
+
+.preview-card-name {
+  display: block;
+  font-size: 0.65rem;
+  color: #e8c97a;
+  margin-top: 4px;
+}
+
+.preview-card-skill {
+  display: block;
+  font-size: 0.58rem;
+  color: #8a7a60;
+}
+
+.start-btn {
+  padding: 12px 44px;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: #1a1510;
+  background: linear-gradient(180deg, #f0d080, #c9a050);
+  border: none;
+  border-radius: 26px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.start-btn:hover { transform: translateY(-2px); }
+
+/* ========== 遊戲區 ========== */
+.game-area {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.game-header {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 18px;
+  background: rgba(12, 10, 8, 0.88);
+  border-bottom: 1px solid rgba(200, 170, 100, 0.2);
+}
+
+.game-header-left { display: flex; flex-direction: column; gap: 2px; }
+
+.game-header-title {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #e8c97a;
+  letter-spacing: 0.15em;
+}
+
+.game-phase {
+  font-size: 0.72rem;
+  color: #a89070;
+}
+
+.game-header-round {
+  font-size: 0.82rem;
+  color: #c4b49a;
+  padding: 4px 12px;
+  border: 1px solid rgba(200, 170, 100, 0.25);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.board-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 6px 10px;
+}
+
+.table-scene {
+  position: relative;
+  width: min(94vw, 840px);
+  height: min(calc(100vh - 190px), 500px);
+}
+
+.table-outer-rim {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50% / 44%;
+  background: linear-gradient(145deg, #6b4a30, #3d2818);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+.table-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% / 44%;
+  background: radial-gradient(ellipse at 50% 42%, #3a6040, #1e3025 70%, #152820);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.4);
+}
+
+.table-felt-texture {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50% / 44%;
+  background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.025) 4px, rgba(0,0,0,0.025) 8px);
+  pointer-events: none;
+}
+
+.table-rim {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50% / 44%;
+  border: 1px solid rgba(180, 140, 80, 0.2);
+  pointer-events: none;
+}
+
+/* ========== 牌堆與事件卡 ========== */
+.center-zone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, 88vw);
+  z-index: 10;
+}
+
+.card-table-layout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 28px;
+}
+
+.pile-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.deck-label {
+  font-size: 0.65rem;
+  color: rgba(232, 201, 122, 0.65);
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.card-deck {
+  position: relative;
+  width: 120px;
+  height: 168px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.card-deck:hover:not(.drawing):not(.disabled) { transform: scale(1.05); }
+.card-deck.drawing { pointer-events: none; }
+.card-deck.disabled { cursor: default; opacity: 0.55; }
+.card-deck.empty { cursor: default; opacity: 0.4; }
+
+.deck-card {
+  position: absolute;
+  width: 120px;
+  height: 168px;
+  border-radius: 8px;
+  border: 1px solid rgba(180, 160, 120, 0.3);
+  background: linear-gradient(145deg, #2a2830, #1a1820);
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.3s;
+}
+
+.deck-card.layer-1 { transform: rotate(-4deg) translate(-4px, 4px); z-index: 1; }
+.deck-card.layer-2 { transform: rotate(2deg) translate(3px, 2px); z-index: 2; }
+.deck-card.layer-3 { transform: rotate(-1deg) translate(-1px, -1px); z-index: 3; }
+.deck-card.layer-4 { transform: rotate(3deg) translate(4px, -2px); z-index: 4; }
+
+.card-deck[data-count="0"] .deck-card.layer-1,
+.card-deck[data-count="0"] .deck-card.layer-2,
+.card-deck[data-count="0"] .deck-card.layer-3,
+.card-deck[data-count="0"] .deck-card.layer-4,
+.card-deck[data-count="1"] .deck-card.layer-1,
+.card-deck[data-count="1"] .deck-card.layer-2,
+.card-deck[data-count="1"] .deck-card.layer-3,
+.card-deck[data-count="2"] .deck-card.layer-1,
+.card-deck[data-count="2"] .deck-card.layer-2,
+.card-deck[data-count="3"] .deck-card.layer-1 { opacity: 0; pointer-events: none; }
+
+.deck-card.top-card {
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(160deg, #f5eed8, #e0d4b8),
+    repeating-linear-gradient(0deg, transparent, transparent 12px, rgba(0,0,0,0.02) 12px, rgba(0,0,0,0.02) 24px);
+  border-color: #b8a060;
+}
+
+.card-back-art { text-align: center; color: #5a4830; padding: 8px; }
+.card-back-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+.card-back-title { font-size: 0.95rem; font-weight: bold; display: block; }
+.card-back-hint { font-size: 0.6rem; color: #8a7860; margin-top: 4px; display: block; }
+
+.card-deck.drawing .top-card { animation: cardDrawFly 0.65s cubic-bezier(0.34, 1.3, 0.64, 1) forwards; }
+.card-deck.drawing .layer-4 { animation: cardShuffleUp 0.45s 0.12s ease forwards; }
+.card-deck.drawing .layer-3 { animation: cardShuffleUp2 0.45s 0.18s ease forwards; }
+
+@keyframes cardDrawFly {
+  0% { transform: rotate(0) translateY(0) scale(1); opacity: 1; }
+  45% { transform: rotate(5deg) translateY(-30px) scale(1.08); opacity: 1; }
+  100% { transform: rotate(-6deg) translateY(-80px) scale(0.3); opacity: 0; }
+}
+
+@keyframes cardShuffleUp { to { transform: rotate(2deg) translate(2px, -4px); } }
+@keyframes cardShuffleUp2 { to { transform: rotate(-1deg) translate(-1px, -2px); } }
+
+/* 已翻開牌堆 */
+.discard-pile {
+  position: relative;
+  width: 100px;
+  height: 150px;
+}
+
+.discard-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.discard-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: rgba(200, 180, 140, 0.35);
+  border: 1px dashed rgba(200, 180, 140, 0.2);
+  border-radius: 8px;
+}
+
+.discard-card {
+  position: absolute;
+  width: 88px;
+  height: 120px;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) rotate(calc(-4deg + var(--i) * 3deg)) translateY(calc(var(--i) * -3px));
+  background: linear-gradient(160deg, #faf6ea, #e8dcc8);
+  border: 1px solid #c4a060;
+  border-radius: 6px;
+  box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  z-index: calc(1 + var(--i));
+  animation: discardLand 0.45s ease forwards;
+}
+
+@keyframes discardLand {
+  from { opacity: 0; transform: translateX(-50%) translateY(-40px) scale(0.5) rotate(0deg); }
+  to { opacity: 1; transform: translateX(-50%) rotate(calc(-4deg + var(--i) * 3deg)) translateY(calc(var(--i) * -3px)); }
+}
+
+.discard-card-title {
+  font-size: 0.62rem;
+  font-weight: bold;
+  color: #5c3d20;
+  text-align: center;
+  line-height: 1.35;
+  writing-mode: horizontal-tb;
+}
+
+/* 翻開中的大卡片 */
+.active-event {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.35);
+  width: min(420px, 92vw);
+  max-height: min(75vh, 520px);
+  overflow-y: auto;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.active-event.is-visible {
+  pointer-events: auto;
+}
+
+.active-event.flip-in {
+  animation: cardFlipExpand 0.65s cubic-bezier(0.34, 1.25, 0.64, 1) forwards;
+}
+
+.active-event.expanded {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.active-event.to-discard {
+  animation: cardFlyToDiscard 0.55s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes cardFlipExpand {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotateY(90deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -52%) scale(1.06) rotateY(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes cardFlyToDiscard {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18%, -12%) scale(0.22) rotateY(20deg) rotate(-12deg);
+  }
+}
+
+.event-card-face {
+  background: linear-gradient(160deg, #faf6ea, #ebe0c8);
+  color: #2c2418;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 2px solid #c4a860;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.card-type-label {
+  font-size: 0.62rem;
+  color: #8a7860;
+  letter-spacing: 0.2em;
+  margin-bottom: 6px;
+}
+
+.event-card-face h3 {
+  font-size: 1.45rem;
+  color: #5c3d20;
+  margin-bottom: 10px;
+}
+
+.text-classic {
+  font-size: 0.9em;
+  color: #3d3020;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.text-plain {
+  font-size: 0.86em;
+  color: #5c5040;
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+
+.options-container { display: flex; flex-direction: column; gap: 8px; }
+
+.options-container button {
+  padding: 11px 14px;
+  font-size: 0.9em;
+  font-family: inherit;
+  border: 1px solid #c4a860;
+  border-radius: 8px;
+  background: #fffef8;
+  color: #3d3020;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  line-height: 1.4;
+}
+
+.options-container button:hover {
+  background: #fff3d0;
+  transform: translateY(-1px);
+}
+
+.peek-hint { font-size: 0.8em; color: #8a5030; display: block; margin-top: 3px; }
+
+/* ========== 角色卡（圍桌） ========== */
+.players-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.player-seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: auto;
+  max-width: 130px;
+}
+
+.role-card {
+  background: linear-gradient(160deg, #faf6ea, #e8dcc8);
+  border: 1px solid #c4a060;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: #2c2418;
+  width: 118px;
+}
+
+.role-card.is-human {
+  box-shadow: 0 0 14px rgba(255, 184, 100, 0.45), 0 4px 12px rgba(0, 0, 0, 0.4);
+  border-color: #d4a040;
+}
+
+.role-card-art {
+  height: 54px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(180, 150, 90, 0.3);
+}
+
+.role-card-art svg { width: 100%; height: 100%; display: block; }
+
+.role-card-body {
+  padding: 5px 6px 6px;
+  text-align: center;
+  position: relative;
+}
+
+.role-card-name {
+  font-size: 0.62rem;
+  font-weight: bold;
+  color: #4a3828;
+  line-height: 1.3;
+}
+
+.role-card-skill {
+  font-size: 0.55rem;
+  color: #7a6858;
+  margin: 2px 0;
+}
+
+.role-card-markers {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.52rem;
+  color: #6a5848;
+  margin-top: 2px;
+}
+
+.role-card-identity {
+  font-size: 0.5rem;
+  margin-top: 3px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(60, 70, 90, 0.15);
+  color: #4a5060;
+}
+
+.role-card-identity.revealed {
+  background: rgba(120, 60, 140, 0.2);
+  color: #6a3080;
+}
+
+.identity-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #3a4050;
+  color: #d0d8e8;
+  font-size: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #6a7080;
+  font-weight: bold;
+}
+
+.identity-badge.revealed { background: #6a3080; color: #f0e0ff; border-color: #9a60b0; }
+
+.seat-skill-btn {
+  margin-top: 4px;
+  padding: 3px 6px;
+  font-size: 0.5rem;
+  font-family: inherit;
+  background: #5a4878;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.seat-skill-used { font-size: 0.48rem; color: #999; margin-top: 3px; }
+
+/* ========== 紀錄 ========== */
+.log-container {
+  flex-shrink: 0;
+  width: calc(100% - 20px);
+  max-width: 840px;
+  margin: 0 auto 8px;
+  height: 105px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  background: rgba(12, 10, 8, 0.9);
+  border: 1px solid rgba(200, 170, 100, 0.18);
+  border-radius: 8px;
+}
+
+.log-entry {
+  font-size: 0.8em;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.system-msg { color: #c9a0e8; font-weight: bold; }
+.action-msg { color: #d4c4a8; }
+.alert-msg { color: #ffb86c; font-weight: bold; }
+
+@media (max-width: 600px) {
+  .card-table-layout { gap: 14px; }
+  .card-deck, .deck-card { width: 96px; height: 134px; }
+  .discard-pile { width: 80px; height: 120px; }
+  .discard-card { width: 72px; height: 98px; }
+  .active-event { width: min(360px, 94vw); }
+  .role-card { width: 100px; }
+  .role-card-art { height: 46px; }
+  .table-scene { height: min(calc(100vh - 170px), 380px); }
+}
