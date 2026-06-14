@@ -35,38 +35,55 @@ function shuffleArray(arr) {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
+let _activeStarTimer = null;
+function setActiveSeat(playerId, durationMs = 2200) {
+  document.querySelectorAll(".player-seat.is-active-turn").forEach(el => el.classList.remove("is-active-turn"));
+  if (!playerId) return;
+  const el = document.getElementById(playerId);
+  if (el) {
+    el.classList.add("is-active-turn");
+    clearTimeout(_activeStarTimer);
+    if (durationMs > 0) {
+      _activeStarTimer = setTimeout(() => el.classList.remove("is-active-turn"), durationMs);
+    }
+  }
+}
+
 function showEl(el) { if (el) el.classList.remove("hidden"); }
 function hideEl(el) { if (el) el.classList.add("hidden"); }
 
-// 庭園座位圖上的固定落點（index 0 = 你，在下方）
-const GARDEN_SEAT_MAP = {
-  4: [
-    { left: 50, top: 84 },
-    { left: 14, top: 58 },
-    { left: 86, top: 58 },
-    { left: 50, top: 20 }
-  ],
-  5: [
-    { left: 50, top: 86 },
-    { left: 12, top: 64 },
-    { left: 26, top: 24 },
-    { left: 74, top: 24 },
-    { left: 88, top: 64 }
-  ],
-  6: [
-    { left: 50, top: 86 },
-    { left: 10, top: 70 },
-    { left: 16, top: 30 },
-    { left: 50, top: 14 },
-    { left: 84, top: 30 },
-    { left: 90, top: 70 }
-  ]
+// 圍繞庭園的六個座位（橫向橢圓、全員草地）
+const ROLE_GARDEN_SPOTS = {
+  "書生": { left: 22, top: 44, face: 10, spot: "grass", cardSide: "right" },
+  "寡婦": { left: 78, top: 44, face: -10, spot: "grass", cardSide: "left" },
+  "乞丐": { left: 11, top: 70, face: 12, spot: "grass", cardSide: "right" },
+  "商人": { left: 89, top: 70, face: -8, spot: "grass", cardSide: "left" },
+  "歌女": { left: 34, top: 88, face: -2, spot: "grass", cardSide: "right" },
+  "道士": { left: 66, top: 88, face: 0, spot: "grass", cardSide: "left" },
 };
 
-function getSeatPosition(index, total) {
-  const seats = GARDEN_SEAT_MAP[total] || GARDEN_SEAT_MAP[5];
-  const pos = seats[index] || seats[0];
-  return { left: `${pos.left}%`, top: `${pos.top}%` };
+function getRoleSpot(roleName) {
+  return ROLE_GARDEN_SPOTS[roleName] || { left: 50, top: 50, face: 0, spot: "grass" };
+}
+
+function getRoleGlowColor(roleName) {
+  const data = getRoleData(roleName);
+  return data?.palette?.[0] || "#8a8a8a";
+}
+
+function getCardSide(left) {
+  return left <= 45 ? "left" : "right";
+}
+
+function getSeatPosition(roleName) {
+  const pos = getRoleSpot(roleName);
+  return {
+    left: `${pos.left}%`,
+    top: `${pos.top}%`,
+    face: pos.face || 0,
+    spot: pos.spot || "grass",
+    cardSide: pos.cardSide || getCardSide(pos.left)
+  };
 }
 
 function updateRoundDisplay() {
@@ -75,8 +92,7 @@ function updateRoundDisplay() {
 }
 
 function setPhase(text) {
-  const el = document.getElementById("phaseDisplay");
-  if (el) el.textContent = text;
+  showToast(text, "phase", 2200);
 }
 
 function getRoleData(roleName) {
@@ -96,20 +112,28 @@ const ROLE_PORTRAIT_KEY = {
   "乞丐": "beggar"
 };
 
-function getRolePortraitSrc(roleName) {
+function getRolePortraitSrc(roleName, mode = "preview") {
   const key = ROLE_PORTRAIT_KEY[roleName] || "scholar";
-  return `./assets/characters/${key}.png`;
+  const folder = mode === "seat" ? "characters-game" : "characters";
+  return `./assets/${folder}/${key}.png?v=47`;
 }
 
-function createRolePortrait(roleName, mode = "preview") {
-  const src = getRolePortraitSrc(roleName);
+function createRolePortrait(roleName, mode = "preview", face = 0) {
+  const src = getRolePortraitSrc(roleName, mode);
   const alt = `${roleName}角色`;
+  const glow = getRoleGlowColor(roleName);
 
   if (mode === "seat") {
     return `
-      <div class="character-figure">
-        <img class="character-figure-img" src="${src}" alt="${alt}" loading="lazy" />
-        <div class="character-figure-shadow" aria-hidden="true"></div>
+      <div class="seat-spot">
+        <div class="turn-star" aria-hidden="true">⭐</div>
+        <div class="seat-platform" style="--role-color:${glow}" aria-hidden="true"></div>
+        <div class="role-floor-ring" style="--role-color:${glow}" aria-hidden="true"></div>
+        <div class="seat-glow" style="--role-color:${glow}" aria-hidden="true"></div>
+        <div class="character-figure character-3d" style="--face:${face}deg">
+          <img class="character-figure-img" src="${src}" alt="${alt}" decoding="async" />
+          <div class="character-figure-shadow" aria-hidden="true"></div>
+        </div>
       </div>`;
   }
 
@@ -133,16 +157,21 @@ function selectPlayerCount(count) {
   renderSetupPreview();
 }
 
+const ROLE_DISPLAY_ORDER = ["書生", "寡婦", "商人", "歌女", "乞丐", "道士"];
+
 function renderSetupPreview() {
   const preview = document.getElementById("setupPreview");
   if (!preview) return;
-  const roles = getRolePoolForCount(selectedPlayerCount).slice(0, selectedPlayerCount);
-  preview.innerHTML = roles.map((role, i) => {
-    const data = getRoleData(role);
-    return `<div class="preview-card">
+  const activeRoles = getRolePoolForCount(selectedPlayerCount).slice(0, selectedPlayerCount);
+  const activeSet = new Set(activeRoles);
+  const humanRole = activeRoles[0];
+  const displayRoles = ROLE_DISPLAY_ORDER.filter(role => activeSet.has(role));
+
+  preview.innerHTML = displayRoles.map(role => {
+    const label = role === humanRole ? `你 · ${role}` : role;
+    return `<div class="preview-slot">
       <div class="preview-card-art">${createRolePortrait(role)}</div>
-      <span class="preview-card-name">${i === 0 ? "你 · " + role : role}</span>
-      <span class="preview-card-skill">${data ? data.skillName : ""}</span>
+      <span class="preview-card-name">${label}</span>
     </div>`;
   }).join("");
 }
@@ -173,13 +202,15 @@ function createPlayers(count) {
 function buildPlayerSeats() {
   const ring = document.getElementById("playersRing");
   ring.innerHTML = "";
-  players.forEach((player, index) => {
-    const pos = getSeatPosition(index, players.length);
+  players.forEach((player) => {
+    const pos = getSeatPosition(player.publicRole);
     const seat = document.createElement("div");
     seat.id = player.id;
-    seat.className = `player-seat${player.isHuman ? " human-seat" : ""}`;
+    seat.className = `player-seat spot-${pos.spot} card-side-${pos.cardSide}${player.isHuman ? " human-seat" : ""}`;
     seat.style.left = pos.left;
     seat.style.top = pos.top;
+    seat.style.setProperty("--role-color", getRoleGlowColor(player.publicRole));
+    seat.dataset.face = String(pos.face);
     ring.appendChild(seat);
   });
 }
@@ -223,10 +254,10 @@ function startGame() {
     hideEl(document.getElementById("setupScreen"));
     const gameArea = document.getElementById("gameArea");
     showEl(gameArea);
-    gameArea.style.display = "flex";
+    document.body.classList.add("in-game");
 
-    document.getElementById("gameLog").innerHTML =
-      '<div class="log-entry system-msg">系統：角色與真身已分配完畢。請點擊中央事件牌堆，翻開第一張怪談。</div>';
+    document.getElementById("gameLog").innerHTML = "";
+    showToast("角色與真身已分配。請點擊中央牌堆翻開怪談。", "system", 3500);
 
     resetDrawPile();
     renderDiscardPile();
@@ -238,6 +269,27 @@ function startGame() {
     alert("開局失敗：" + err.message);
     gameStarted = false;
   }
+}
+
+function restartGame() {
+  if (!confirm("確定要重新開始嗎？目前牌局將會清除。")) return;
+
+  gameStarted = false;
+  currentRound = 1;
+  currentEvent = null;
+  eventDeck = [];
+  playedEvents = [];
+  players = [];
+  isDrawing = false;
+
+  document.body.classList.remove("in-game");
+  hideEl(document.getElementById("gameArea"));
+  showEl(document.getElementById("setupScreen"));
+
+  const ring = document.getElementById("playersRing");
+  if (ring) ring.innerHTML = "";
+
+  selectPlayerCount(selectedPlayerCount);
 }
 
 // ==========================================
@@ -265,6 +317,11 @@ function bindUI() {
     drawPile.addEventListener("click", () => drawEvent());
   }
 
+  const restartBtn = document.getElementById("restartBtn");
+  if (restartBtn) {
+    restartBtn.addEventListener("click", () => restartGame());
+  }
+
   const playersRing = document.getElementById("playersRing");
   if (playersRing) {
     playersRing.addEventListener("click", (e) => {
@@ -283,15 +340,34 @@ function initApp() {
 }
 
 // ==========================================
-// 紀錄
+// 提示（彈出式）
 // ==========================================
+function showToast(message, type = "system", duration = 3000) {
+  const stack = document.getElementById("toastStack");
+  if (!stack) return;
+  const toast = document.createElement("div");
+  toast.className = `game-toast toast-${type}`;
+  const plain = String(message).replace(/<[^>]+>/g, "");
+  toast.textContent = plain;
+  stack.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("show"));
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 350);
+  }, duration);
+}
+
 function addLog(message, type = "action-msg") {
   const logBox = document.getElementById("gameLog");
-  const entry = document.createElement("div");
-  entry.className = `log-entry ${type}`;
-  entry.innerHTML = message;
-  logBox.appendChild(entry);
-  logBox.scrollTop = logBox.scrollHeight;
+  if (logBox) {
+    const entry = document.createElement("div");
+    entry.className = `log-entry ${type}`;
+    entry.innerHTML = message;
+    logBox.appendChild(entry);
+  }
+  if (type === "system-msg" || type === "alert-msg") {
+    showToast(message, type === "alert-msg" ? "alert" : "system", 3200);
+  }
 }
 
 // ==========================================
@@ -317,7 +393,7 @@ function renderPlayers() {
     }
 
     seat.innerHTML = `
-      ${createRolePortrait(player.publicRole, "seat")}
+      ${createRolePortrait(player.publicRole, "seat", Number(seat.dataset.face) || 0)}
       <div class="role-card${player.isHuman ? " is-human" : ""}">
         <div class="role-card-body">
           <div class="role-card-name">${player.isHuman ? "你" : player.name} · ${player.publicRole}</div>
@@ -607,7 +683,14 @@ function resolveRound(results) {
 
   renderPlayers();
   addLog("系統：本輪因果結算完畢，進入懷疑階段。", "system-msg");
-  startSuspicionPhase();
+
+  // 星星動畫依序閃爍每位玩家
+  const delay = 620;
+  results.forEach((r, i) => setTimeout(() => setActiveSeat(r.player.id, delay + 100), i * delay));
+  setTimeout(() => {
+    setActiveSeat(null);
+    startSuspicionPhase();
+  }, results.length * delay + 200);
 }
 
 function botMakeChoice(botPlayer, eventCard) {
@@ -631,6 +714,8 @@ function botMakeChoice(botPlayer, eventCard) {
 // 懷疑投票
 // ==========================================
 function startSuspicionPhase() {
+  const human = players.find(p => p.isHuman);
+  if (human) setActiveSeat(human.id, 0); // 輪到玩家投票，持續顯示星星
   setPhase("懷疑討論");
   const eventArea = document.getElementById("activeEvent");
   if (!eventArea.classList.contains("expanded")) {
@@ -652,6 +737,7 @@ function startSuspicionPhase() {
 }
 
 function handleSuspicionVote(humanVoteTarget) {
+  setActiveSeat(null);
   players.forEach(p => { p.votesReceived = 0; });
   addLog(`你 懷疑 ${humanVoteTarget.name}（${humanVoteTarget.publicRole}）。`, "alert-msg");
   humanVoteTarget.votesReceived++;

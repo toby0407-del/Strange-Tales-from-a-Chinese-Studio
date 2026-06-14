@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>聊齋誌異：真假難辨</title>
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=59">
 </head>
 <body>
 
@@ -34,18 +34,14 @@
 
 <!-- 遊戲主畫面 -->
 <div id="gameArea" class="game-area hidden">
-  <header class="game-header">
-    <div class="game-header-left">
-      <span class="game-header-title">聊齋誌異：真假難辨</span>
-      <span class="game-phase" id="phaseDisplay">開局</span>
-    </div>
-    <span class="game-header-round" id="roundDisplay">第 1 / 6 輪</span>
-  </header>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <div class="game-float-info">
+    <span id="roundDisplay">第 1 / 6 輪</span>
+  </div>
+  <button type="button" id="restartBtn" class="game-restart-btn">↻ 重新開始</button>
 
   <div class="board-container">
     <div class="table-scene">
-      <div class="garden-board" aria-hidden="true"></div>
-
       <div class="center-zone">
           <div class="card-table-layout">
             <!-- 牌堆 -->
@@ -93,12 +89,10 @@
     </div>
   </div>
 
-  <div class="log-container" id="gameLog">
-    <div class="log-entry system-msg">系統：請選擇 4～6 人後入座開局。</div>
-  </div>
+  <div class="log-container hidden" id="gameLog"></div>
 </div>
 
-<script src="./script.js?v=6"></script>
-<script src="./game.js?v=6"></script>
+<script src="./script.js?v=59"></script>
+<script src="./game.js?v=59"></script>
 </body>
 </html>

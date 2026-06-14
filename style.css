@@ -19,25 +19,27 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #1a1814 url("./assets/bg-garden-seats.png") center/cover no-repeat;
+  background: #b8c8b8 url("./assets/bg-city-custom-v2-hq.png?v=1") center/cover no-repeat;
+}
+
+body.in-game .scene-bg {
+  background: #b8c8b8 url("./assets/bg-gameplay-garden-v3.png?v=1") center/cover no-repeat;
 }
 
 .scene-overlay {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(255, 240, 200, 0.08), transparent 55%),
-    linear-gradient(180deg, rgba(10, 12, 16, 0.15), rgba(10, 12, 16, 0.45));
+  background: transparent;
   pointer-events: none;
 }
 
 .scene-mist {
   position: absolute;
   inset: 0;
-  opacity: 0.5;
+  opacity: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cellipse cx='200' cy='50' rx='180' ry='30' fill='%23a0b0c0' opacity='0.07'/%3E%3C/svg%3E") repeat-x;
   background-size: 500px 120px;
-  animation: mistDrift 35s linear infinite;
+  animation: none;
   pointer-events: none;
 }
 
@@ -63,15 +65,17 @@ body {
   max-width: 640px;
   text-align: center;
   padding: 32px 28px;
-  background: linear-gradient(160deg, rgba(40, 32, 22, 0.94), rgba(18, 14, 10, 0.97));
-  border: 2px solid rgba(200, 170, 100, 0.4);
-  border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(60, 50, 35, 0.08);
 }
 
 .panel-ornament {
   font-size: 0.72rem;
-  color: rgba(200, 170, 100, 0.45);
+  color: rgba(50, 42, 32, 0.55);
   letter-spacing: 0.25em;
 }
 
@@ -80,20 +84,21 @@ body {
 
 .setup-title {
   font-size: clamp(2rem, 7vw, 2.8rem);
-  color: #e8c97a;
+  color: rgba(45, 35, 22, 0.88);
   letter-spacing: 0.2em;
   font-weight: 700;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 
 .setup-subtitle {
   margin: 6px 0 14px;
-  color: #a89070;
+  color: rgba(55, 45, 32, 0.72);
   font-size: 0.88rem;
   letter-spacing: 0.2em;
 }
 
 .setup-desc {
-  color: #c4b49a;
+  color: rgba(50, 42, 30, 0.78);
   font-size: 0.86rem;
   margin-bottom: 18px;
   line-height: 1.6;
@@ -110,157 +115,233 @@ body {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  border: 2px solid rgba(200, 170, 100, 0.35);
-  background: rgba(20, 16, 12, 0.9);
-  color: #e8c97a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(45, 35, 22, 0.85);
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
 }
 
-.count-btn:hover { border-color: #e8c97a; transform: scale(1.06); }
+.count-btn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.06);
+}
 
 .count-btn.selected {
-  background: linear-gradient(145deg, #6b4e2a, #4a3520);
-  border-color: #f0d080;
-  box-shadow: 0 0 20px rgba(232, 201, 122, 0.3);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(35, 28, 18, 0.9);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
 }
 
 .setup-hint {
   font-size: 0.78rem;
-  color: #8a7a60;
+  color: rgba(50, 42, 30, 0.65);
   margin-bottom: 14px;
 }
 
 .setup-preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-  gap: 10px 8px;
-  justify-items: center;
-  min-height: 120px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 162px;
   margin-bottom: 18px;
-  padding: 14px 10px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(200, 170, 100, 0.15);
-  border-radius: 8px;
+  padding: 18px 14px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
-.preview-card {
-  width: 72px;
+.preview-slot {
+  flex: 0 0 88px;
+  width: 88px;
   text-align: center;
+  padding: 10px 6px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
 }
 
 .preview-card-art {
-  height: 76px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  width: 76px;
+  height: 95px;
+  margin: 0 auto;
+  flex-shrink: 0;
+  display: block;
+  line-height: 0;
   overflow: hidden;
 }
 
 .preview-card-art .role-portrait-img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  width: 76px;
+  height: 95px;
+  object-fit: fill;
+  object-position: center bottom;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .preview-card-name {
   display: block;
-  font-size: 0.65rem;
-  color: #e8c97a;
-  margin-top: 4px;
-}
-
-.preview-card-skill {
-  display: block;
-  font-size: 0.58rem;
-  color: #8a7a60;
+  font-size: 0.62rem;
+  color: rgba(40, 32, 20, 0.82);
+  margin-top: 6px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
 }
 
 .start-btn {
   padding: 12px 44px;
   font-size: 1rem;
   letter-spacing: 0.2em;
-  color: #1a1510;
-  background: linear-gradient(180deg, #f0d080, #c9a050);
-  border: none;
+  color: rgba(35, 28, 18, 0.9);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 26px;
   cursor: pointer;
   font-weight: bold;
   font-family: inherit;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 16px rgba(60, 50, 35, 0.08);
 }
 
-.start-btn:hover { transform: translateY(-2px); }
+.start-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.26);
+}
 
 /* ========== 遊戲區 ========== */
+.game-area.hidden {
+  display: none !important;
+}
+
 .game-area {
   position: fixed;
   inset: 0;
   z-index: 5;
+  display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.game-header {
-  flex-shrink: 0;
+/* 浮動輪次（取代頂部灰條） */
+.game-float-info {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 30;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  color: rgba(240, 228, 200, 0.92);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.game-restart-btn {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  z-index: 31;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-family: inherit;
+  color: rgba(240, 228, 200, 0.92);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.game-restart-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* 彈出提示 */
+.toast-stack {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  padding: 8px 18px;
-  background: rgba(12, 10, 8, 0.88);
-  border-bottom: 1px solid rgba(200, 170, 100, 0.2);
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
 }
 
-.game-header-left { display: flex; flex-direction: column; gap: 2px; }
-
-.game-header-title {
-  font-size: 1rem;
-  font-weight: bold;
-  color: #e8c97a;
-  letter-spacing: 0.15em;
+.game-toast {
+  width: 100%;
+  padding: 12px 18px;
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #f5efe0;
+  background: rgba(20, 16, 12, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(-12px) scale(0.96);
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.game-phase {
-  font-size: 0.72rem;
-  color: #a89070;
+.game-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
-.game-header-round {
-  font-size: 0.82rem;
-  color: #c4b49a;
-  padding: 4px 12px;
-  border: 1px solid rgba(200, 170, 100, 0.25);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3);
-}
+.game-toast.toast-system { color: #d8c4f0; }
+.game-toast.toast-alert { color: #ffc98a; font-weight: bold; }
+.game-toast.toast-phase { color: #c8e8b8; font-size: 0.82rem; }
 
 .board-container {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   min-height: 0;
-  padding: 6px 10px;
+  width: 100%;
+  padding: 0;
 }
 
 .table-scene {
-  position: relative;
-  width: min(96vw, 980px);
-  height: min(calc(100vh - 180px), 580px);
-}
-
-.garden-board {
   position: absolute;
   inset: 0;
-  border-radius: 14px;
-  background: url("./assets/bg-garden-seats.png") center/cover no-repeat;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-  border: 2px solid rgba(200, 170, 100, 0.25);
+  width: 100%;
+  height: 100%;
 }
 
 /* ========== 牌堆與事件卡 ========== */
@@ -269,7 +350,7 @@ body {
   top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(340px, 88vw);
+  width: min(440px, 94vw);
   z-index: 12;
 }
 
@@ -277,7 +358,7 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 28px;
+  gap: 36px;
 }
 
 .pile-zone {
@@ -288,17 +369,17 @@ body {
 }
 
 .deck-label {
-  font-size: 0.65rem;
+  font-size: 0.78rem;
   color: rgba(232, 201, 122, 0.65);
   letter-spacing: 0.1em;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   white-space: nowrap;
 }
 
 .card-deck {
   position: relative;
-  width: 120px;
-  height: 168px;
+  width: 156px;
+  height: 218px;
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -310,9 +391,9 @@ body {
 
 .deck-card {
   position: absolute;
-  width: 120px;
-  height: 168px;
-  border-radius: 8px;
+  width: 156px;
+  height: 218px;
+  border-radius: 10px;
   border: 1px solid rgba(180, 160, 120, 0.3);
   background: linear-gradient(145deg, #2a2830, #1a1820);
   box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.4);
@@ -346,10 +427,10 @@ body {
   border-color: #b8a060;
 }
 
-.card-back-art { text-align: center; color: #5a4830; padding: 8px; }
-.card-back-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
-.card-back-title { font-size: 0.95rem; font-weight: bold; display: block; }
-.card-back-hint { font-size: 0.6rem; color: #8a7860; margin-top: 4px; display: block; }
+.card-back-art { text-align: center; color: #5a4830; padding: 12px; }
+.card-back-icon { font-size: 2.1rem; display: block; margin-bottom: 6px; }
+.card-back-title { font-size: 1.15rem; font-weight: bold; display: block; }
+.card-back-hint { font-size: 0.72rem; color: #8a7860; margin-top: 6px; display: block; }
 
 .card-deck.drawing .top-card { animation: cardDrawFly 0.65s cubic-bezier(0.34, 1.3, 0.64, 1) forwards; }
 .card-deck.drawing .layer-4 { animation: cardShuffleUp 0.45s 0.12s ease forwards; }
@@ -367,8 +448,8 @@ body {
 /* 已翻開牌堆 */
 .discard-pile {
   position: relative;
-  width: 100px;
-  height: 150px;
+  width: 130px;
+  height: 195px;
 }
 
 .discard-stack {
@@ -391,8 +472,8 @@ body {
 
 .discard-card {
   position: absolute;
-  width: 88px;
-  height: 120px;
+  width: 114px;
+  height: 156px;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%) rotate(calc(-4deg + var(--i) * 3deg)) translateY(calc(var(--i) * -3px));
@@ -414,7 +495,7 @@ body {
 }
 
 .discard-card-title {
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: bold;
   color: #5c3d20;
   text-align: center;
@@ -425,7 +506,7 @@ body {
 /* 翻開中的大卡片 */
 .active-event {
   position: absolute;
-  top: 46%;
+  top: 44%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.35);
   width: min(420px, 92vw);
@@ -546,104 +627,237 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 25;
+  isolation: isolate;
 }
 
 .player-seat {
   position: absolute;
-  transform: translate(-50%, -100%);
-  z-index: 8;
-  pointer-events: auto;
-  width: 96px;
+  z-index: 26;
+  pointer-events: none;
+  width: 178px;
+  transform: translate(-50%, -88%);
+  isolation: isolate;
+}
+
+.player-seat.spot-pipe  { transform: translate(-50%, -94%); z-index: 28; }
+.player-seat.spot-chair { transform: translate(-50%, -92%); }
+.player-seat.spot-grass { transform: translate(-50%, -88%); }
+
+.seat-spot {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex-shrink: 0;
+  isolation: isolate;
+  z-index: 2;
+  width: 178px;
 }
 
-/* 去背 3D 角色立繪 */
+/* ── 星星指示器 ── */
+.turn-star {
+  display: none;
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 60, 1)) drop-shadow(0 0 18px rgba(255, 180, 0, 0.8));
+  animation: starFloat 0.9s ease-in-out infinite alternate;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+}
+.player-seat.is-active-turn .turn-star { display: block; }
+
+@keyframes starFloat {
+  from { transform: translateX(-50%) translateY(0px) scale(1); }
+  to   { transform: translateX(-50%) translateY(-9px) scale(1.15); }
+}
+
+.player-seat .seat-platform {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 132px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse, rgba(28, 24, 18, 0.72) 0%, rgba(28, 24, 18, 0.38) 48%, transparent 78%),
+    radial-gradient(ellipse, color-mix(in srgb, var(--role-color, #8a8a8a) 22%, transparent) 0%, transparent 70%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.role-floor-ring {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--role-color, #8a8a8a) 50%, transparent) 0%,
+    color-mix(in srgb, var(--role-color, #8a8a8a) 24%, transparent) 44%,
+    transparent 72%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+.seat-glow {
+  position: absolute;
+  bottom: 0px;
+  width: 118px;
+  height: 26px;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--role-color, #8a8a8a) 72%, transparent),
+    transparent 72%
+  );
+  border-radius: 50%;
+  z-index: 1;
+  filter: blur(2px);
+}
+
+.player-seat .role-floor-ring {
+  width: 188px;
+  height: 188px;
+  animation: glowPulse 2.8s ease-in-out infinite alternate;
+}
+
+.player-seat .seat-glow {
+  width: 148px;
+  height: 32px;
+}
+
+@keyframes glowPulse {
+  from { opacity: 0.65; }
+  to   { opacity: 1;    }
+}
+
+/* 3D 坐姿角色（僅遊戲中） */
 .character-figure {
   position: relative;
-  width: 68px;
-  height: 92px;
-  margin-bottom: 2px;
   z-index: 6;
   pointer-events: none;
 }
 
-.character-figure-img {
-  width: 100%;
-  height: 100%;
+.player-seat .character-figure {
+  z-index: 4;
+}
+
+.player-seat .character-3d {
+  width: 176px;
+  height: 206px;
+  perspective: 640px;
+  transform-style: preserve-3d;
+  position: relative;
+  z-index: 4;
+}
+
+.player-seat .character-figure-img {
+  width: 176px;
+  height: 206px;
   object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  object-position: center bottom;
+  display: block;
+  transform: perspective(680px) rotateX(18deg) rotateY(var(--face, 0deg)) translateY(8px) scale(1.05);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.42));
+  transition: transform 0.25s ease, filter 0.25s ease;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .player-seat.human-seat .character-figure-img {
-  filter: drop-shadow(0 0 10px rgba(255, 180, 80, 0.45)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-  transform: scale(1.05);
+  filter: drop-shadow(0 0 14px rgba(255, 180, 80, 0.38)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.42));
+  transform: perspective(680px) rotateX(18deg) rotateY(var(--face, 0deg)) translateY(8px) scale(1.11);
 }
 
-.character-figure-shadow {
+.player-seat .character-figure-shadow {
   position: absolute;
-  bottom: 0;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 60%;
-  height: 8px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.4), transparent 72%);
+  width: 74%;
+  height: 14px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 75%);
   border-radius: 50%;
+  z-index: 2;
 }
 
 .role-card {
-  background: rgba(18, 14, 10, 0.82);
-  border: 1px solid rgba(200, 170, 100, 0.35);
-  border-radius: 8px;
+  background: rgba(16, 12, 8, 0.90);
+  border: 1px solid rgba(200, 170, 100, 0.42);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  color: #f0e8d8;
-  width: 96px;
-  backdrop-filter: blur(4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  color: #f5efe0;
+  width: 130px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  /* float to the side — never in layout flow */
+  position: absolute;
+  top: 28%;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.player-seat.card-side-right .role-card {
+  left: calc(100% + 6px);
+}
+
+.player-seat.card-side-left .role-card {
+  right: calc(100% + 6px);
 }
 
 .role-card.is-human {
-  box-shadow: 0 0 12px rgba(255, 184, 100, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
-  border-color: #d4a040;
+  box-shadow: 0 0 18px rgba(255, 184, 100, 0.38), 0 8px 24px rgba(0, 0, 0, 0.48);
+  border-color: rgba(212, 160, 64, 0.58);
+  background: rgba(22, 16, 10, 0.94);
 }
 
 .role-card-body {
-  padding: 5px 6px 6px;
+  padding: 10px 10px 11px;
   text-align: center;
   position: relative;
 }
 
 .role-card-name {
-  font-size: 0.6rem;
+  font-size: 0.78rem;
   font-weight: bold;
-  color: #e8c97a;
-  line-height: 1.3;
+  color: #f0d88a;
+  line-height: 1.4;
 }
 
 .role-card-skill {
-  font-size: 0.52rem;
-  color: #b0a090;
-  margin: 2px 0;
+  font-size: 0.66rem;
+  color: #c8b8a0;
+  margin: 4px 0;
 }
 
 .role-card-markers {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  font-size: 0.5rem;
-  color: #9a8a78;
-  margin-top: 2px;
+  gap: 8px;
+  font-size: 0.62rem;
+  color: #b8a890;
+  margin-top: 4px;
 }
 
 .role-card-identity {
-  font-size: 0.5rem;
-  margin-top: 3px;
-  padding: 2px 4px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #a89888;
+  font-size: 0.62rem;
+  margin-top: 5px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #d0c4b0;
 }
 
 .role-card-identity.revealed {
@@ -652,28 +866,15 @@ body {
 }
 
 .identity-badge {
-  position: absolute;
-  top: -8px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #3a4050;
-  color: #d0d8e8;
-  font-size: 0.55rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #6a7080;
-  font-weight: bold;
+  display: none;
 }
 
 .identity-badge.revealed { background: #6a3080; color: #f0e0ff; border-color: #9a60b0; }
 
 .seat-skill-btn {
-  margin-top: 4px;
-  padding: 3px 6px;
-  font-size: 0.5rem;
+  margin-top: 6px;
+  padding: 5px 8px;
+  font-size: 0.58rem;
   font-family: inherit;
   background: #5a4878;
   color: #fff;
@@ -681,22 +882,14 @@ body {
   border-radius: 4px;
   cursor: pointer;
   width: 100%;
+  pointer-events: auto;
 }
 
 .seat-skill-used { font-size: 0.48rem; color: #999; margin-top: 3px; }
 
-/* ========== 紀錄 ========== */
+/* ========== 紀錄（隱藏，僅供內部紀錄） ========== */
 .log-container {
-  flex-shrink: 0;
-  width: calc(100% - 20px);
-  max-width: 840px;
-  margin: 0 auto 8px;
-  height: 105px;
-  overflow-y: auto;
-  padding: 10px 14px;
-  background: rgba(12, 10, 8, 0.9);
-  border: 1px solid rgba(200, 170, 100, 0.18);
-  border-radius: 8px;
+  display: none !important;
 }
 
 .log-entry {
@@ -712,13 +905,14 @@ body {
 .alert-msg { color: #ffb86c; font-weight: bold; }
 
 @media (max-width: 600px) {
-  .card-table-layout { gap: 14px; }
-  .card-deck, .deck-card { width: 96px; height: 134px; }
-  .discard-pile { width: 80px; height: 120px; }
-  .discard-card { width: 72px; height: 98px; }
+  .card-table-layout { gap: 18px; }
+  .card-deck, .deck-card { width: 124px; height: 174px; }
+  .discard-pile { width: 104px; height: 156px; }
+  .discard-card { width: 92px; height: 126px; }
   .active-event { width: min(360px, 94vw); }
-  .role-card { width: 84px; }
-  .character-figure { width: 58px; height: 78px; }
-  .player-seat { width: 84px; }
-  .table-scene { height: min(calc(100vh - 170px), 420px); }
+  .player-seat .character-3d { width: 148px; height: 173px; }
+  .player-seat .character-figure-img { width: 148px; height: 173px; }
+  .role-card { width: 112px; margin-bottom: 10px; }
+  .player-seat { gap: 8px; }
+  .player-seat .role-floor-ring { width: 128px; height: 128px; }
 }
