@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>聊齋誌異：真假難辨</title>
-  <link rel="stylesheet" href="./style.css?v=59">
+  <link rel="stylesheet" href="./style.css?v=66">
 </head>
 <body>
 
@@ -80,6 +80,7 @@
             <h3 id="eventTitle">標題</h3>
             <p id="eventDescClassic" class="text-classic"></p>
             <p id="eventDescPlain" class="text-plain"></p>
+            <div id="roundSummary" class="round-summary hidden"></div>
             <div id="eventOptions" class="options-container"></div>
           </div>
         </div>
@@ -90,9 +91,20 @@
   </div>
 
   <div class="log-container hidden" id="gameLog"></div>
+
+  <!-- 排行榜 -->
+  <div id="leaderboard" class="leaderboard hidden">
+    <div class="leaderboard-panel">
+      <div class="lb-deco top">☯ 因果清算 ☯</div>
+      <h2 class="lb-title">生死簿揭曉</h2>
+      <div id="lbRows" class="lb-rows"></div>
+      <div class="lb-deco bottom" id="lbWinner"></div>
+      <button type="button" id="lbRestartBtn" class="start-btn" style="margin-top:18px;">↻ 再來一局</button>
+    </div>
+  </div>
 </div>
 
-<script src="./script.js?v=59"></script>
-<script src="./game.js?v=59"></script>
+<script src="./script.js?v=66"></script>
+<script src="./game.js?v=66"></script>
 </body>
 </html>

@@ -624,7 +624,53 @@ function handlePlayerChoice(playerChoice) {
     addLog(`${bot.name}（${bot.publicRole}）選擇了「${botChoice.text}」`);
   });
 
-  resolveRound(roundResults);
+  // 顯示「揭曉中」過渡畫面，逐一揭開每人回應
+  revealRoundResponses(roundResults, () => resolveRound(roundResults));
+}
+
+function revealRoundResponses(roundResults, onComplete) {
+  // 換成揭曉畫面
+  document.getElementById("eventTitle").innerText = "各方回應揭曉";
+  document.getElementById("eventDescClassic").innerText = "";
+  document.getElementById("eventDescPlain").innerText = "";
+  document.getElementById("eventOptions").innerHTML = "";
+
+  const summaryEl = document.getElementById("roundSummary");
+  summaryEl.classList.remove("hidden");
+
+  // 先建立所有列（初始隱藏），再依序淡入
+  summaryEl.innerHTML = `<div class="round-summary-title">本 輪 行 動 記 錄</div>` +
+    roundResults.map(r => {
+      const tags = r.choice.ai_tags || [];
+      let tagClass = "", tagText = "";
+      if (tags.includes("HIGH_RISK"))      { tagClass = "tag-risk";   tagText = "⚠ 高風險"; }
+      else if (tags.includes("DECEPTION")) { tagClass = "tag-deceit"; tagText = "🎭 神秘"; }
+      else if (tags.includes("HELPFUL"))   { tagClass = "tag-help";   tagText = "🤝 助人"; }
+      else if (tags.includes("APATHY"))    { tagClass = "tag-apathy"; tagText = "😶 漠然"; }
+      else if (tags.includes("CAUTIOUS"))  { tagClass = "tag-safe";   tagText = "🔍 謹慎"; }
+      else if (tags.includes("SAFE"))      { tagClass = "tag-safe";   tagText = "🛡 保守"; }
+      const name = r.player.isHuman ? `你・${r.player.publicRole}` : `${r.player.name}・${r.player.publicRole}`;
+      const avatar = getRolePortraitSrc(r.player.publicRole, "preview");
+      return `<div class="summary-row${r.player.isHuman ? " is-human" : ""}">
+        <img class="summary-avatar" src="${avatar}" alt="${r.player.publicRole}" />
+        <div class="summary-info">
+          <div class="summary-name">${name}</div>
+          <div class="summary-choice">「${r.choice.text}」</div>
+        </div>
+        ${tagText ? `<span class="summary-tag ${tagClass}">${tagText}</span>` : ""}
+      </div>`;
+    }).join("");
+
+  // 逐一淡入每一列
+  const rows = summaryEl.querySelectorAll(".summary-row");
+  const revealDelay = 650;
+  rows.forEach((row, i) => {
+    setTimeout(() => row.classList.add("revealed"), 300 + i * revealDelay);
+  });
+
+  // 全部揭完後繼續
+  const totalDelay = 300 + rows.length * revealDelay + 400;
+  setTimeout(onComplete, totalDelay);
 }
 
 function resolveRound(results) {
@@ -689,7 +735,7 @@ function resolveRound(results) {
   results.forEach((r, i) => setTimeout(() => setActiveSeat(r.player.id, delay + 100), i * delay));
   setTimeout(() => {
     setActiveSeat(null);
-    startSuspicionPhase();
+    startSuspicionPhase(results);
   }, results.length * delay + 200);
 }
 
@@ -713,9 +759,9 @@ function botMakeChoice(botPlayer, eventCard) {
 // ==========================================
 // 懷疑投票
 // ==========================================
-function startSuspicionPhase() {
+function startSuspicionPhase(roundResults) {
   const human = players.find(p => p.isHuman);
-  if (human) setActiveSeat(human.id, 0); // 輪到玩家投票，持續顯示星星
+  if (human) setActiveSeat(human.id, 0);
   setPhase("懷疑討論");
   const eventArea = document.getElementById("activeEvent");
   if (!eventArea.classList.contains("expanded")) {
@@ -724,6 +770,36 @@ function startSuspicionPhase() {
   document.getElementById("eventTitle").innerText = "懷疑與討論";
   document.getElementById("eventDescClassic").innerText = "眾人圍坐，指認本輪最可疑之人。";
   document.getElementById("eventDescPlain").innerText = "請選擇一名玩家投下懷疑票：";
+
+  // 本輪行動摘要格
+  const summaryEl = document.getElementById("roundSummary");
+  if (summaryEl && roundResults && roundResults.length) {
+    summaryEl.classList.remove("hidden");
+    summaryEl.innerHTML = `<div class="round-summary-title">本 輪 行 動 記 錄</div>` +
+      roundResults.map(r => {
+        const tags = r.choice.ai_tags || [];
+        let tagClass = "", tagText = "";
+        if (tags.includes("HIGH_RISK"))    { tagClass = "tag-risk";   tagText = "⚠ 高風險"; }
+        else if (tags.includes("DECEPTION")) { tagClass = "tag-deceit"; tagText = "🎭 神秘"; }
+        else if (tags.includes("HELPFUL"))   { tagClass = "tag-help";   tagText = "🤝 助人"; }
+        else if (tags.includes("APATHY"))    { tagClass = "tag-apathy"; tagText = "😶 漠然"; }
+        else if (tags.includes("CAUTIOUS"))  { tagClass = "tag-safe";   tagText = "🔍 謹慎"; }
+        else if (tags.includes("SAFE"))      { tagClass = "tag-safe";   tagText = "🛡 保守"; }
+        const name = r.player.isHuman ? `你・${r.player.publicRole}` : `${r.player.name}・${r.player.publicRole}`;
+        const avatar = getRolePortraitSrc(r.player.publicRole, "preview");
+        return `<div class="summary-row revealed${r.player.isHuman ? " is-human" : ""}">
+          <img class="summary-avatar" src="${avatar}" alt="${r.player.publicRole}" />
+          <div class="summary-info">
+            <div class="summary-name">${name}</div>
+            <div class="summary-choice">「${r.choice.text}」</div>
+          </div>
+          ${tagText ? `<span class="summary-tag ${tagClass}">${tagText}</span>` : ""}
+        </div>`;
+      }).join("");
+  } else if (summaryEl) {
+    summaryEl.classList.add("hidden");
+    summaryEl.innerHTML = "";
+  }
 
   const optionsContainer = document.getElementById("eventOptions");
   optionsContainer.innerHTML = "";
@@ -806,36 +882,80 @@ function calculateFinalScore() {
 
   players.forEach(p => {
     let score = 10;
-    addLog(`【${p.name} · ${p.publicRole}】真身：${p.hiddenIdentity}`, "action-msg");
+    const bonuses = [];
     if (p.karmaCount > 0) {
       const penalty = p.karmaCount * 3;
       score -= penalty;
-      addLog(` ↳ 因果代價：-${penalty} 分`);
+      bonuses.push(`因果 -${penalty}`);
     }
     if (p.hiddenIdentity === "凡人" && !p.isRevealed && p.karmaCount === 0) {
-      score += 5;
-      addLog(" ↳ 凡人善報：+5 分");
+      score += 5; bonuses.push("凡人善報 +5");
     } else if (p.hiddenIdentity === "狐妖") {
-      score += p.isRevealed ? -2 : 6;
-      addLog(p.isRevealed ? " ↳ 狐妖敗露：-2 分" : " ↳ 狐妖隱匿：+6 分");
+      const d = p.isRevealed ? -2 : 6;
+      score += d; bonuses.push(p.isRevealed ? "狐妖敗露 -2" : "狐妖隱匿 +6");
     } else if (p.hiddenIdentity === "冤魂" && (p.isRevealed || p.karmaCount > 0)) {
-      score += 4;
-      addLog(" ↳ 冤魂執念：+4 分");
+      score += 4; bonuses.push("冤魂執念 +4");
     }
     p.finalScore = score;
-    addLog(` ↳ 最終得分：${score} 分`, "system-msg");
+    p.scoreBonuses = bonuses;
+    addLog(` ↳ ${p.name}（${p.publicRole}）${score} 分`, "system-msg");
     if (score > highestScore) { highestScore = score; winners = [p.name]; }
     else if (score === highestScore) winners.push(p.name);
   });
 
   addLog(`【結局】勝出者：${winners.join("、")}（${highestScore} 分）`, "alert-msg");
-  const topCard = document.getElementById("topDeckCard");
-  if (topCard) {
-    topCard.innerHTML = `<div class="card-back-art">
-      <span class="card-back-icon">📜</span>
-      <span class="card-back-title">因果已定</span>
-      <span class="card-back-hint">勝出：${winners.join("、")}</span>
+
+  // 顯示排行榜
+  showLeaderboard(winners);
+}
+
+function showLeaderboard(winners) {
+  const lb = document.getElementById("leaderboard");
+  const lbRows = document.getElementById("lbRows");
+  const lbWinner = document.getElementById("lbWinner");
+  if (!lb || !lbRows) return;
+
+  // 依分數排序
+  const ranked = [...players].sort((a, b) => b.finalScore - a.finalScore);
+
+  const rankEmoji = ["🥇", "🥈", "🥉"];
+  const identityLabel = { "凡人": "凡人", "狐妖": "狐妖 🦊", "冤魂": "冤魂 👻" };
+
+  lbRows.innerHTML = ranked.map((p, i) => {
+    const avatar = getRolePortraitSrc(p.publicRole, "preview");
+    const rankClass = i < 3 ? `rank-${i + 1}` : "";
+    const rankIcon = rankEmoji[i] || `${i + 1}`;
+    const name = p.isHuman ? `你・${p.publicRole}` : `${p.name}・${p.publicRole}`;
+    const identity = identityLabel[p.hiddenIdentity] || p.hiddenIdentity;
+    const bonus = p.scoreBonuses && p.scoreBonuses.length ? p.scoreBonuses.join("　") : "基礎分";
+    return `<div class="lb-row ${rankClass}">
+      <div class="lb-rank">${rankIcon}</div>
+      <img class="lb-avatar" src="${avatar}" alt="${p.publicRole}" />
+      <div class="lb-info">
+        <div class="lb-name">${name}</div>
+        <div class="lb-identity">${identity}　${bonus}</div>
+      </div>
+      <div class="lb-score-wrap">
+        <div class="lb-score">${p.finalScore}</div>
+        <div class="lb-score-label">分</div>
+      </div>
     </div>`;
+  }).join("");
+
+  lbWinner.textContent = `勝出者：${winners.join("、")}`;
+  lb.classList.remove("hidden");
+
+  // 逐列淡入
+  const rows = lbRows.querySelectorAll(".lb-row");
+  rows.forEach((row, i) => setTimeout(() => row.classList.add("show"), 300 + i * 220));
+
+  // 綁定「再來一局」按鈕
+  const lbBtn = document.getElementById("lbRestartBtn");
+  if (lbBtn) {
+    lbBtn.onclick = () => {
+      lb.classList.add("hidden");
+      restartGame();
+    };
   }
 }
 
